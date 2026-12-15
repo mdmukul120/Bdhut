@@ -183,7 +183,7 @@ fun MoviesScreen(
                     border = BorderStroke(1.dp, FreshLime.copy(alpha = 0.6f))
                 ) {
                     Text(
-                        text = "MOVIEBOX",
+                        text = "CINEMA",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 10.sp,
                             letterSpacing = 0.8.sp
@@ -407,11 +407,23 @@ private fun MovieBoxShelvesList(
     onToggleFavorite: (MovieItem, Boolean) -> Unit,
     onSeeAllCategory: (MovieCategory) -> Unit
 ) {
-    val shelves = remember(sections, favoriteTitles) {
+    val prefs = androidx.compose.ui.platform.LocalContext.current
+        .getSharedPreferences("cinema_recent", android.content.Context.MODE_PRIVATE)
+    var recent by remember { mutableStateOf(prefs.getString("ids", "").orEmpty().lines().filter { it.isNotBlank() }) }
+    val openTitle: (MovieItem) -> Unit = { movie ->
+        recent = (listOf(movie.id) + recent).distinct().take(12)
+        prefs.edit().putString("ids", recent.joinToString("\n")).apply()
+        onOpenMovie(movie)
+    }
+    val shelves = remember(sections, favoriteTitles, recent) {
+        val catalog = sections.flatMap { it.items }.associateBy { it.id }
+        val viewed = recent.mapNotNull { catalog[it] }
         val saved = sections.flatMap { it.items }.filter { it.title in favoriteTitles }.distinctBy { it.id }
-        if (saved.isEmpty()) sections else listOf(
-            MovieHomeSection(key = "cricplay_saved", title = "My Watchlist", items = saved)
-        ) + sections
+        buildList<MovieHomeSection> {
+            if (viewed.isNotEmpty()) add(MovieHomeSection("cp_recent", "Recently opened", items = viewed))
+            if (saved.isNotEmpty()) add(MovieHomeSection("cricplay_saved", "My Watchlist", items = saved))
+            addAll(sections)
+        }
     }
     val featuredMovies = remember(sections) {
         sections
@@ -432,7 +444,9 @@ private fun MovieBoxShelvesList(
             item(key = "moviebox_featured_hero", contentType = "moviebox_hero") {
                 MovieBoxHeroCarousel(
                     items = featuredMovies,
-                    onOpenMovie = onOpenMovie
+                    favoriteTitles = favoriteTitles,
+                    onToggleFavorite = onToggleFavorite,
+                    onOpenMovie = openTitle
                 )
             }
         }
@@ -467,7 +481,7 @@ private fun MovieBoxShelvesList(
                             movie = movie,
                             isFavorite = isFav,
                             rankNumber = if (isRanked && index < 10) index + 1 else null,
-                            onClick = { onOpenMovie(movie) },
+                            onClick = { openTitle(movie) },
                             onToggleFavorite = { onToggleFavorite(movie, isFav) }
                         )
                     }
@@ -479,6 +493,8 @@ private fun MovieBoxShelvesList(
 
 @Composable
 private fun MovieBoxHeroCarousel(
+    favoriteTitles: Set<String>,
+    onToggleFavorite: (MovieItem, Boolean) -> Unit,
     items: List<MovieItem>,
     onOpenMovie: (MovieItem) -> Unit
 ) {
@@ -558,7 +574,7 @@ private fun MovieBoxHeroCarousel(
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
-                                    text = "SPOTLIGHT",
+                                    text = "SPOTLIGHT  ${page + 1} / ${items.size}",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color.White,
@@ -624,11 +640,19 @@ private fun MovieBoxHeroCarousel(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            androidx.compose.foundation.Image(
-                                painter = androidx.compose.ui.res.painterResource(com.example.R.drawable.cricplay_logo),
-                                contentDescription = "CricPlay",
-                                modifier = Modifier.width(94.dp).height(34.dp)
-                            )
+                            val saved = movie.title in favoriteTitles
+                            Surface(
+                                color = if (saved) LimeContainer else ObsidianBlack.copy(alpha = 0.78f),
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(1.dp, FreshLime.copy(alpha = 0.6f)),
+                                modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
+                                    onToggleFavorite(movie, saved)
+                                }
+                            ) {
+                                Text(if (saved) "✓ Saved" else "+ Watchlist", color = FreshLime,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
+                            }
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = movie.title,
@@ -642,7 +666,7 @@ private fun MovieBoxHeroCarousel(
                             val sub = listOfNotNull(
                                 movie.year.takeIf { it.isNotBlank() },
                                 movie.language?.split(",")?.firstOrNull()?.trim(),
-                                movie.badgeNote
+                                movie.genres.firstOrNull() ?: movie.badgeNote
                             ).joinToString(" • ")
                             if (sub.isNotBlank()) {
                                 Text(
@@ -671,7 +695,7 @@ private fun MovieBoxHeroCarousel(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Watch",
+                                text = "Details",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.ExtraBold
                             )
