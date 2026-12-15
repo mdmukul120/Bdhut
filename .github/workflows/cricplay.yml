@@ -1,0 +1,47 @@
+name: CricPlay release
+on:
+  push:
+    branches: [arena/ef8624fb-bdhut, main]
+    paths: ['app/**', 'web/**', 'gradle/**', '*.kts', '.github/workflows/cricplay.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Android phone and TV
+        env:
+          SIGNING: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          touch .env
+          if [[ -n "$SERVICES" ]]; then printf %s "$SERVICES" > app/google-services.json; fi
+          if [[ -n "$SIGNING" ]]; then
+            printf %s "$SIGNING" | base64 -d > my-upload-key.jks
+            echo 'CHANNEL=stable' >> "$GITHUB_ENV"
+          else
+            export STORE_PASSWORD=$(openssl rand -hex 24)
+            export KEY_PASSWORD=$STORE_PASSWORD
+            keytool -genkeypair -keystore my-upload-key.jks -storepass:env STORE_PASSWORD -alias upload -keyalg RSA -validity 10000 -dname CN=CricPlay
+            echo 'CHANNEL=preview' >> "$GITHUB_ENV"
+          fi
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=2 --no-configuration-cache -Dorg.gradle.jvmargs=-Xmx4g
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=()
+          if [[ "$CHANNEL" == preview ]]; then args+=(--prerelease); fi
+          cp app/build/outputs/apk/release/*.apk CricPlay.apk
+          cp app/build/outputs/bundle/release/*.aab CricPlay.aab
+          cp web/index.html CricPlay.html
+          gh release create "cricplay-2.$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" --title "CricPlay 2.$GITHUB_RUN_NUMBER ($CHANNEL)" "${args[@]}" --notes 'APK: Android / Android TV. HTML: browser companion. Preview signatures change between builds.' CricPlay.apk CricPlay.aab CricPlay.html

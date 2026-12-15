@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">CricPlay</string>
+    <string name="tagline">Live Cricket, Sports TV, Music &amp; Movies</string>
+    <string name="splash_loading">Warming up the pitch…</string>
+    <string name="auth_headline">Stream every match &amp; beat</string>
+    <string name="auth_subhead">Sign in with your Google account to sync your favorites, streaming quality, and profile across CricPlay.</string>
+    <string name="auth_google_button">Continue with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_email_info_title">Using Google Sign-In via Firebase</string>
+    <string name="auth_email_info_body">Google Sign-In is configured and ready. To enable Email/Password sign-in later, activate the Email/Password provider in Firebase Console Authentication settings.</string>
+
+    <string name="nav_live">Live</string>
+    <string name="nav_sports">Sports</string>
+    <string name="nav_tv">TV</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_movies">Movies</string>
+    <string name="nav_youtube">YouTube</string>
+    <string name="nav_download">Download</string>
+
+    <string name="filter_all">All</string>
+    <string name="filter_live">Live</string>
+    <string name="filter_today">Today</string>
+    <string name="filter_tomorrow">Tomorrow</string>
+    <string name="filter_upcoming">Upcoming</string>
+    <string name="filter_ended">Ended</string>
+
+    <string name="action_watch">Watch</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="music_notification_channel_name">CricPlay Music Playback</string>
+    <string name="download_notification_channel_name">CricPlay Offline Downloads</string>
+</resources>
