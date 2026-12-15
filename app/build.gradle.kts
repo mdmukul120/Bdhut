@@ -12,6 +12,15 @@ android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
+  flavorDimensions += "brand"
+  productFlavors {
+    create("cricplay") { dimension = "brand" }
+    create("cinenova") {
+      dimension = "brand"
+      applicationId = "com.bdhut.cinenova"
+    }
+  }
+
   defaultConfig {
     applicationId = "com.aistudio.cricplay.mkrtxz"
     minSdk = 24

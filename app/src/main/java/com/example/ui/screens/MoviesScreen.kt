@@ -170,7 +170,7 @@ fun MoviesScreen(
                 }
                 Image(
                     painter = painterResource(id = R.drawable.cricplay_logo),
-                    contentDescription = "CricPlay",
+                    contentDescription = androidx.compose.ui.res.stringResource(R.string.app_name),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .width(88.dp)

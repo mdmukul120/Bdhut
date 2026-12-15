@@ -386,10 +386,10 @@ private fun AuthenticatedCricPlayApp(
                 type = "text/plain"
                 putExtra(
                     Intent.EXTRA_TEXT,
-                    "Watch Live Cricket, Sports TV, Music & Movies on CricPlay! Join our Telegram: https://t.me/cricplay01"
+                    if (BuildConfig.FLAVOR == "cinenova") "Discover movies and series on CineNova" else "Watch Live Cricket, Sports TV, Music & Movies on CricPlay! Join our Telegram: https://t.me/cricplay01"
                 )
             }
-            val chooser = Intent.createChooser(shareIntent, "Share CricPlay").apply {
+            val chooser = Intent.createChooser(shareIntent, "Share ${appContext.getString(R.string.app_name)}").apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             appContext.startActivity(chooser)
@@ -409,7 +409,11 @@ private fun AuthenticatedCricPlayApp(
 
     val downloadTabLabel = stringResource(R.string.nav_download)
     val tabs = remember(downloadTabLabel) {
-        listOf(
+        if (BuildConfig.FLAVOR == "cinenova") listOf(
+            TopTab(Routes.MOVIES, "Discover", Icons.Filled.Movie, Icons.Outlined.Movie),
+            TopTab(Routes.TV, "TV", Icons.Filled.Tv, Icons.Outlined.Tv),
+            TopTab(Routes.DOWNLOAD, downloadTabLabel, Icons.Filled.Download, Icons.Outlined.Download)
+        ) else listOf(
             TopTab(Routes.MOVIES, "Cinema", Icons.Filled.Movie, Icons.Outlined.Movie),
             TopTab(Routes.LIVE, "Live", Icons.Filled.SportsCricket, Icons.Outlined.SportsCricket),
             TopTab(Routes.SPORTS, "Sports", Icons.Filled.LiveTv, Icons.Outlined.LiveTv),

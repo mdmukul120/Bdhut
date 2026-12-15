@@ -114,14 +114,14 @@ fun CricPlayDrawerContent(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.cricplay_logo),
-                            contentDescription = "CricPlay",
+                            contentDescription = androidx.compose.ui.res.stringResource(com.example.R.string.app_name),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.padding(6.dp)
                         )
                     }
                     Column {
                         Text(
-                            text = "CricPlay",
+                            text = androidx.compose.ui.res.stringResource(com.example.R.string.app_name),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = FreshLime
@@ -188,7 +188,7 @@ fun CricPlayDrawerContent(
                 testTag = "drawer_playlists"
             )
 
-            DrawerActionRow(
+            if (com.example.BuildConfig.FLAVOR != "cinenova") DrawerActionRow(
                 icon = Icons.Filled.Scoreboard,
                 title = "Live Score",
                 subtitle = "Cricket, Football, Tennis, Basketball & Hockey",
@@ -275,7 +275,7 @@ fun CricPlayDrawerContent(
             DrawerActionRow(
                 icon = Icons.Filled.Share,
                 title = "Share",
-                subtitle = "Invite friends to CricPlay",
+                subtitle = "Invite friends",
                 onClick = onShareClick,
                 testTag = "drawer_share"
             )

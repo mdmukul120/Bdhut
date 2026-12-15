@@ -2,15 +2,17 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val ObsidianBlack = Color(0xFF090912)
-val DeepPitchSurface = Color(0xFF131322)
+private val nova = com.example.BuildConfig.FLAVOR == "cinenova"
+
+val ObsidianBlack = if (nova) Color(0xFF090C14) else Color(0xFF090912)
+val DeepPitchSurface = if (nova) Color(0xFF131926) else Color(0xFF131322)
 val ElevatedPitchSurface = Color(0xFF1D1D32)
 val HighPitchSurface = Color(0xFF292940)
 
-val FreshLime = Color(0xFFBFA5FF)
-val LimeVibrant = Color(0xFFA879FF)
-val LimeContainer = Color(0xFF352357)
-val OnLimeDark = Color(0xFF140824)
+val FreshLime = if (nova) Color(0xFFFFB35E) else Color(0xFFBFA5FF)
+val LimeVibrant = if (nova) Color(0xFFFF7D4C) else Color(0xFFA879FF)
+val LimeContainer = if (nova) Color(0xFF49281D) else Color(0xFF352357)
+val OnLimeDark = if (nova) Color(0xFF231005) else Color(0xFF140824)
 
 val MintGlow = Color(0xFF51E4CB)
 val MintContainer = Color(0xFF123320)

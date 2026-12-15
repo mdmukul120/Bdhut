@@ -34,14 +34,14 @@ jobs:
             keytool -genkeypair -keystore my-upload-key.jks -storepass:env STORE_PASSWORD -alias upload -keyalg RSA -validity 10000 -dname CN=CricPlay
             echo 'CHANNEL=preview' >> "$GITHUB_ENV"
           fi
-          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=2 --no-configuration-cache -Dorg.gradle.jvmargs=-Xmx4g
+          ./gradlew :app:assembleCricplayRelease :app:bundleCricplayRelease --no-daemon --max-workers=2 --no-configuration-cache -Dorg.gradle.jvmargs=-Xmx4g
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           args=()
           if [[ "$CHANNEL" == preview ]]; then args+=(--prerelease); fi
-          cp app/build/outputs/apk/release/*.apk CricPlay.apk
-          cp app/build/outputs/bundle/release/*.aab CricPlay.aab
+          cp app/build/outputs/apk/cricplay/release/*.apk CricPlay.apk
+          cp app/build/outputs/bundle/cricplayRelease/*.aab CricPlay.aab
           cp web/index.html CricPlay.html
           gh release create "cricplay-2.$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" --title "CricPlay Cinema 2.$GITHUB_RUN_NUMBER ($CHANNEL)" "${args[@]}" --notes 'APK: Android / Android TV. HTML: browser companion. Preview signatures change between builds.' CricPlay.apk CricPlay.aab CricPlay.html
