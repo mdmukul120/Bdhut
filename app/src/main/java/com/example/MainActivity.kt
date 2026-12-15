@@ -287,7 +287,7 @@ private fun AuthenticatedCricPlayApp(
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route ?: Routes.LIVE
+    val currentRoute = backStackEntry?.destination?.route ?: Routes.MOVIES
 
     val matchesState by viewModel.matchesState.collectAsStateWithLifecycle()
     val matchCounts by viewModel.matchCountsState.collectAsStateWithLifecycle()
@@ -410,11 +410,11 @@ private fun AuthenticatedCricPlayApp(
     val downloadTabLabel = stringResource(R.string.nav_download)
     val tabs = remember(downloadTabLabel) {
         listOf(
+            TopTab(Routes.MOVIES, "Cinema", Icons.Filled.Movie, Icons.Outlined.Movie),
             TopTab(Routes.LIVE, "Live", Icons.Filled.SportsCricket, Icons.Outlined.SportsCricket),
             TopTab(Routes.SPORTS, "Sports", Icons.Filled.LiveTv, Icons.Outlined.LiveTv),
             TopTab(Routes.TV, "TV", Icons.Filled.Tv, Icons.Outlined.Tv),
             TopTab(Routes.MUSIC, "Music", Icons.Filled.MusicNote, Icons.Outlined.MusicNote),
-            TopTab(Routes.MOVIES, "Movies", Icons.Filled.Movie, Icons.Outlined.Movie),
             TopTab(Routes.YOUTUBE, "YouTube", Icons.Filled.SmartDisplay, Icons.Outlined.SmartDisplay),
             TopTab(Routes.DOWNLOAD, downloadTabLabel, Icons.Filled.Download, Icons.Outlined.Download)
         )
@@ -688,7 +688,7 @@ private fun AuthenticatedCricPlayApp(
                 ) {
                     NavHost(
                         navController = navController,
-                        startDestination = Routes.LIVE,
+                        startDestination = Routes.MOVIES,
                         enterTransition = { fadeIn(animationSpec = tween(140)) },
                         exitTransition = { fadeOut(animationSpec = tween(140)) },
                         popEnterTransition = { fadeIn(animationSpec = tween(140)) },

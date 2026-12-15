@@ -44,4 +44,4 @@ jobs:
           cp app/build/outputs/apk/release/*.apk CricPlay.apk
           cp app/build/outputs/bundle/release/*.aab CricPlay.aab
           cp web/index.html CricPlay.html
-          gh release create "cricplay-2.$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" --title "CricPlay 2.$GITHUB_RUN_NUMBER ($CHANNEL)" "${args[@]}" --notes 'APK: Android / Android TV. HTML: browser companion. Preview signatures change between builds.' CricPlay.apk CricPlay.aab CricPlay.html
+          gh release create "cricplay-2.$GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" --title "CricPlay Cinema 2.$GITHUB_RUN_NUMBER ($CHANNEL)" "${args[@]}" --notes 'APK: Android / Android TV. HTML: browser companion. Preview signatures change between builds.' CricPlay.apk CricPlay.aab CricPlay.html

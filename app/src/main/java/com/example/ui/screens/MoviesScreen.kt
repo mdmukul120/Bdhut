@@ -407,6 +407,12 @@ private fun MovieBoxShelvesList(
     onToggleFavorite: (MovieItem, Boolean) -> Unit,
     onSeeAllCategory: (MovieCategory) -> Unit
 ) {
+    val shelves = remember(sections, favoriteTitles) {
+        val saved = sections.flatMap { it.items }.filter { it.title in favoriteTitles }.distinctBy { it.id }
+        if (saved.isEmpty()) sections else listOf(
+            MovieHomeSection(key = "cricplay_saved", title = "My Watchlist", items = saved)
+        ) + sections
+    }
     val featuredMovies = remember(sections) {
         sections
             .flatMap { it.items }
@@ -432,7 +438,7 @@ private fun MovieBoxShelvesList(
         }
 
         items(
-            items = sections,
+            items = shelves,
             key = { it.key },
             contentType = { "moviebox_shelf" }
         ) { section ->
@@ -489,7 +495,8 @@ private fun MovieBoxHeroCarousel(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val heroHeight = if (maxWidth >= 720.dp) 272.dp else 224.dp
+        val heroHeight = if (maxWidth >= 720.dp) 360.dp else 328.dp
+        val wide = maxWidth >= 720.dp
         Column(modifier = Modifier.fillMaxWidth()) {
             HorizontalPager(
                 state = pagerState,
@@ -524,14 +531,19 @@ private fun MovieBoxHeroCarousel(
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
-                                        ObsidianBlack.copy(alpha = 0.15f),
-                                        ObsidianBlack.copy(alpha = 0.55f),
+                                        Color.Transparent,
+                                        ObsidianBlack.copy(alpha = 0.20f),
                                         ObsidianBlack.copy(alpha = 0.94f)
                                     )
                                 )
                             )
                     )
 
+                    if (wide) {
+                        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+                            listOf(ObsidianBlack, Color.Transparent, Color.Transparent)
+                        )))
+                    }
                     // Top tags
                     Row(
                         modifier = Modifier
@@ -546,7 +558,7 @@ private fun MovieBoxHeroCarousel(
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
-                                    text = "NEW",
+                                    text = "SPOTLIGHT",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color.White,
@@ -607,14 +619,20 @@ private fun MovieBoxHeroCarousel(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(20.dp),
                         verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
+                            androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(com.example.R.drawable.cricplay_logo),
+                                contentDescription = "CricPlay",
+                                modifier = Modifier.width(94.dp).height(34.dp)
+                            )
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 text = movie.title,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = TextPrimary,
                                 maxLines = 2,
@@ -871,7 +889,7 @@ internal fun MovieShelfCard(
         compact = true,
         rankNumber = rankNumber,
         showFavoriteButton = showFavoriteButton,
-        modifier = Modifier.width(122.dp),
+        modifier = Modifier.width(if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 720) 178.dp else 142.dp),
         onClick = onClick,
         onToggleFavorite = onToggleFavorite
     )

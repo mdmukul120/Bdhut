@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">CricPlay</string>
     <string name="tagline">Live Cricket, Sports TV, Music &amp; Movies</string>
-    <string name="splash_loading">Warming up the pitch…</string>
+    <string name="splash_loading">Opening your cinema…</string>
     <string name="auth_headline">Stream every match &amp; beat</string>
     <string name="auth_subhead">Sign in with your Google account to sync your favorites, streaming quality, and profile across CricPlay.</string>
     <string name="auth_google_button">Continue with Google</string>

@@ -242,7 +242,7 @@ fun SplashLoadingScreen(
                     .height(5.dp)
                     .clip(RoundedCornerShape(50)),
                 color = FreshLime,
-                trackColor = Color(0xFF1F2A22)
+                trackColor = Color(0xFF32274B)
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
